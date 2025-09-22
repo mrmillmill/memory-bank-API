@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memory Bank API Test Client</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .api-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            border-left: 5px solid #667eea;
+        }
+
+        .api-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .method-badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: white;
+        }
+
+        .get { background-color: #28a745; }
+        .post { background-color: #007bff; }
+        .put { background-color: #ffc107; color: #000; }
+        .delete { background-color: #dc3545; }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        input, select, textarea, button {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .response {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 15px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .memory-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .memory-form textarea {
+            grid-column: 1 / -1;
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .stat-card {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .url-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧠 Memory Bank API Test Client</h1>
+        
+        <div class="api-section">
+            <h2><span class="method-badge get">GET</span> Get All Memories</h2>
+            <div class="url-display">GET /api/memories</div>
+            <div class="controls">
+                <select id="categoryFilter">
+                    <option value="">All Categories</option>
+                    <option value="career">Career</option>
+                    <option value="family">Family</option>
+                    <option value="adventure">Adventure</option>
+                    <option value="personal-growth">Personal Growth</option>
+                    <option value="human-connection">Human Connection</option>
+                    <option value="social">Social</option>
+                </select>
+                <select id="emotionFilter">
+                    <option value="">All Emotions</option>
+                    <option value="excited">Excited</option>
+                    <option value="grateful">Grateful</option>
+                    <option value="accomplished">Accomplished</option>
+                    <option value="proud">Proud</option>
+                    <option value="touched">Touched</option>
+                    <option value="confident">Confident</option>
+                </select>
+                <input type="text" id="tagFilter" placeholder="Filter by tag">
+                <input type="text" id="searchFilter" placeholder="Search memories">
+                <input type="number" id="limitFilter" placeholder="Limit (default: 10)" min="1" max="50">
+                <button onclick="getAllMemories()">Get Memories</button>
+            </div>
+            <div id="allMemoriesResponse" class="response"></div>
+        </div>
+
+        <div class="api-section">
+            <h2><span class="method-badge get">GET</span> Get Memory by ID</h2>
+            <div class="url-display">GET /api/memories/:id</div>
+            <div class="controls">
+                <input type="number" id="memoryId" placeholder="Memory ID" min="1">
+                <button onclick="getMemoryById()">Get Memory</button>
+            </div>
+            <div id="memoryByIdResponse" class="response"></div>
+        </div>
+
+        <div class="api-section">
+            <h2><span class="method-badge post">POST</span> Create New Memory</h2>
+            <div class="url-display">POST /api/memories</div>
+            <div class="memory-form">
+                <input type="text" id="newTitle" placeholder="Memory title" required>
+                <select id="newCategory">
+                    <option value="general">General</option>
+                    <option value="career">Career</option>
+                    <option value="family">Family</option>
+                    <option value="adventure">Adventure</option>
+                    <option value="personal-growth">Personal Growth</option>
+                    <option value="human-connection">Human Connection</option>
+                    <option value="social">Social</option>
+                </select>
+                <select id="newEmotion">
+                    <option value="neutral">Neutral</option>
+                    <option value="excited">Excited</option>
+                    <option value="grateful">Grateful</option>
+                    <option value="accomplished">Accomplished</option>
+                    <option value="proud">Proud</option>
+                    <option value="touched">Touched</option>
+                    <option value="confident">Confident</option>
+                    <option value="happy">Happy</option>
+                    <option value="peaceful">Peaceful</option>
+                </select>
+                <input type="date" id="newDate">
+                <input type="text" id="newLocation" placeholder="Location">
+                <input type="text" id="newTags" placeholder="Tags (comma separated)">
+                <input type="text" id="newPeople" placeholder="People involved (comma separated)">
+                <textarea id="newDescription" placeholder="Describe your memory..."></textarea>
+                <button onclick="createMemory()" style="grid-column: 1 / -1;">Create Memory</button>
+            </div>
+            <div id="createMemoryResponse" class="response"></div>
+        </div>
+
+        <div class="api-section">
+            <h2><span class="method-badge get">GET</span> Get Statistics</h2>
+            <div class="url-display">GET /api/stats</div>
+            <div class="controls">
+                <button onclick="getStats()">Get Stats</button>
+            </div>
+            <div id="statsResponse" class="response"></div>
+            <div id="statsCards" class="stats-grid"></div>
+        </div>
+
+        <div class="api-section">
+            <h2><span class="method-badge get">GET</span> Get Random Memory</h2>
+            <div class="url-display">GET /api/random</div>
+            <div class="controls">
+                <button onclick="getRandomMemory()">Get Random Memory</button>
+            </div>
+            <div id="randomMemoryResponse" class="response"></div>
+        </div>
+
+        <div class="api-section">
+            <h2><span class="method-badge delete">DELETE</span> Delete Memory</h2>
+            <div class="url-display">DELETE /api/memories/:id</div>
+            <div class="controls">
+                <input type="number" id="deleteId" placeholder="Memory ID to delete" min="1">
+                <button onclick="deleteMemory()" style="background: #dc3545;">Delete Memory</button>
+            </div>
+            <div id="deleteResponse" class="response"></div>
+        </div>
+    </div>
+
+    <script>
+        // Base URL - change this to your deployed API URL
+        const API_BASE = window.location.origin;
+
+        async function makeRequest(url, options = {}) {
+            try {
+                const response = await fetch(url, {
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                });
+                
+                const data = await response.json();
+                return { success: response.ok, data, status: response.status };
+            } catch (error) {
+                return { success: false, error: error.message };
+            }
+        }
+
+        function displayResponse(elementId, response) {
+            const element = document.getElementById(elementId);
+            element.textContent = JSON.stringify(response, null, 2);
+            element.style.color = response.success ? '#28a745' : '#dc3545';
+        }
+
+        async function getAllMemories() {
+            const params = new URLSearchParams();
+            
+            const category = document.getElementById('categoryFilter').value;
+            const emotion = document.getElementById('emotionFilter').value;
+            const tag = document.getElementById('tagFilter').value;
+            const search = document.getElementById('searchFilter').value;
+            const limit = document.getElementById('limitFilter').value;
+            
+            if (category) params.append('category', category);
+            if (emotion) params.append('emotion', emotion);
+            if (tag) params.append('tag', tag);
+            if (search) params.append('search', search);
+            if (limit) params.append('limit', limit);
+            
+            const url = `${API_BASE}/api/memories${params.toString() ? '?' + params.toString() : ''}`;
+            const response = await makeRequest(url);
+            displayResponse('allMemoriesResponse', response);
+        }
+
+        async function getMemoryById() {
+            const id = document.getElementById('memoryId').value;
+            if (!id) {
+                alert('Please enter a memory ID');
+                return;
+            }
+            
+            const response = await makeRequest(`${API_BASE}/api/memories/${id}`);
+            displayResponse('memoryByIdResponse', response);
+        }
+
+        async function createMemory() {
+            const title = document.getElementById('newTitle').value;
+            if (!title.trim()) {
+                alert('Please enter a memory title');
+                return;
+            }
+
+            const memoryData = {
+                title: title,
+                description: document.getElementById('newDescription').value,
+                category: document.getElementById('newCategory').value,
+                emotion: document.getElementById('newEmotion').value,
+                date: document.getElementById('newDate').value || new Date().toISOString().split('T')[0],
+                location: document.getElementById('newLocation').value,
+                tags: document.getElementById('newTags').value.split(',').map(t => t.trim()).filter(t => t),
+                people: document.getElementById('newPeople').value.split(',').map(p => p.trim()).filter(p => p)
+            };
+
+            const response = await makeRequest(`${API_BASE}/api/memories`, {
+                method: 'POST',
+                body: JSON.stringify(memoryData)
+            });
+            
+            displayResponse('createMemoryResponse', response);
+            
+            if (response.success) {
+                // Clear form
+                document.getElementById('newTitle').value = '';
+                document.getElementById('newDescription').value = '';
+                document.getElementById('newLocation').value = '';
+                document.getElementById('newTags').value = '';
+                document.getElementById('newPeople').value = '';
+                document.getElementById('newDate').value = '';
+            }
+        }
+
+        async function getStats() {
+            const response = await makeRequest(`${API_BASE}/api/stats`);
+            displayResponse('statsResponse', response);
+            
+            if (response.success) {
+                const stats = response.data;
+                const statsCards = document.getElementById('statsCards');
+                statsCards.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.totalMemories}</div>
+                        <div>Total Memories</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.memoriesThisYear}</div>
+                        <div>This Year</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${stats.memoriesThisMonth}</div>
+                        <div>This Month</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${Object.keys(stats.categoryCounts).length}</div>
+                        <div>Categories</div>
+                    </div>
+                `;
+            }
+        }
+
+        async function getRandomMemory() {
+            const response = await makeRequest(`${API_BASE}/api/random`);
+            displayResponse('randomMemoryResponse', response);
+        }
+
+        async function deleteMemory() {
+            const id = document.getElementById('deleteId').value;
+            if (!id) {
+                alert('Please enter a memory ID to delete');
+                return;
+            }
+            
+            if (!confirm(`Are you sure you want to delete memory #${id}?`)) {
+                return;
+            }
+            
+            const response = await makeRequest(`${API_BASE}/api/memories/${id}`, {
+                method: 'DELETE'
+            });
+            
+            displayResponse('deleteResponse', response);
+            
+            if (response.success) {
+                document.getElementById('deleteId').value = '';
+            }
+        }
+
+        // Initialize with today's date for new memory form
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('newDate').value = new Date().toISOString().split('T')[0];
+            
+            // Load some initial data
+            getAllMemories();
+        });
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.ctrlKey && e.key === 'Enter') {
+                // Ctrl+Enter to create memory if in form
+                if (document.activeElement.closest('.memory-form')) {
+                    createMemory();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

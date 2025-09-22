@@ -1,0 +1,30 @@
+{
+    "name": "memory-bank-api",
+    "version": "1.0.0",
+    "description": "A personal memory tracking API for storing and retrieving life experiences",
+    "main": "index.js",
+    "scripts": {
+      "start": "node index.js",
+      "dev": "nodemon index.js",
+      "test": "echo \"No tests yet\" && exit 0"
+    },
+    "keywords": [
+      "api",
+      "memories",
+      "personal",
+      "express",
+      "nodejs"
+    ],
+    "author": "Your Name",
+    "license": "MIT",
+    "dependencies": {
+      "express": "^4.18.2",
+      "cors": "^2.8.5"
+    },
+    "devDependencies": {
+      "nodemon": "^3.0.1"
+    },
+    "engines": {
+      "node": ">=14.0.0"
+    }
+  }
